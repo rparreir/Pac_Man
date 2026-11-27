@@ -28,15 +28,25 @@ class Highscores():
         except (OSError, json.JSONDecodeError) as exc:
             logger.warning("Could not load highscores '%s': %s", self.path, exc)
             
+    def add(self, name: str, score: int) -> bool:
+        entry = {"name": name, "score": score}
+        self.entries.append(entry)
+        self.entries.sort(key=lambda e: e["score"], reverse=True)
+        self.entries = self.entries[:10]
+        if entry in self.entries:
+            return True
+        else:
+            return False
+            
 def main() -> None:
     config = load_config("config.json")
     h = Highscores(config.highscore_filename)
-    h.entries.append({"name": "RUBEN", "score": 900})
-    h.entries.append({"name": "LENNON", "score": 1200})
+    h.add("RUBEN", 900)
+    h.add("LENNON", 1200)
     h.save()
-    
+
     h2 = Highscores(config.highscore_filename) 
-    
+
     h2.load()
     print(h2.entries)
 
