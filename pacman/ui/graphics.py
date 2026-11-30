@@ -96,7 +96,6 @@ class Graphics:
         except (OSError, pygame.error) as exc:
             raise GraphicsError(f"Cannot load image '{path}': {exc}")
 
-
     def put_image(self, image: pygame.Surface, x: int, y: int) -> None:
         """Draw an image on the window.
 
@@ -220,7 +219,8 @@ class Graphics:
 
             while running:
                 self._draw_test_assets()
-                (self.screen, 500, 500, 20, 20, (200, 200, 200))
+                self.draw_rectangle(self.screen, 500, 500, 20, 20,
+                                    (200, 200, 200))
                 self.put_string(200, 200, (100, 100, 100), "TEST")
                 for key in self.key_input():
                     if key == "quit":
