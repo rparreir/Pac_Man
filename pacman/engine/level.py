@@ -118,4 +118,87 @@ def build_level_from_maze(
             "Maze does not have enough connected cells for spawns."
         )
 
-    # TODO: verificar spawns e celulas abertas (reachable_from_spawns) e retornar LevelLayout pronto.
+    target_corners = (
+        (0, 0),
+        (maze.width - 1, 0),
+        (0, maze.width - 1),
+        (maze.width - 1, maze.height - 1),
+    )
+    available_for_corners = set(walkable_exits)
+    ghost_spawns_list: list[tuple[int, int]] = []
+    for corner in target_corners:
+        chosen_corner = _find_nearest_cell(maze, corner, available_for_corners)
+        ghost_spawns_list.append(chosen_corner)
+        available_for_corners.remove(chosen_corner)
+
+    ghost_spawns = tuple(ghost_spawns_list)
+    super_pacgums = frozenset(ghost_spawns)
+
+    reachable = _reachable_from_spawns(maze, ghost_spawns)
+    spawn_candidates = reachable - super_pacgums
+    if not spawn_candidates:
+        raise LevelBuildError("No reachable cell availeble for player spawn.")
+
+    center = (maze.width // 2, maze.height // 2)
+    player_spawn = _find_nearest_cell(maze, center, spawn_candidates)
+
+    excluded = super_pacgums | {player_spawn}
+    candidates = [
+        cell for cell in maze.corridor_cells()
+        if cell in reachable and cell not in excluded
+    ]
+
+    target_count = min(pacgum_limit, len(candidates))
+    if target_count == len(candidates):
+        pacgums = frozenset(candidates)
+    else:
+        rng = random.Random(maze.seed if maze.seed > 0 else None)
+        pacgums = frozenset(rng.sample(candidates, k=target_count))
+
+    return LevelLayout(
+        level_index=level_index,
+        maze=maze,
+        player_spawn=player_spawn,
+        ghost_spawns=ghost_spawns,
+        super_pacgums=super_pacgums,
+        pacgums=pacgums,
+    )
+
+
+def build_level(
+        config: GameConfig,
+        level_index: int,
+        generator_factory: Callable[..., object] | None = None
+) -> LevelLayout:
+    """Generate the maze and build the full LevelLayout for level_index.
+
+    Argumentos:
+        config: Validated game configuration.
+        level_index: Zero-based(from 0) level index within config.levels.
+        generator_factory: optional callable overriding MazeGenerator
+            (if generator fails).
+
+    Returns:
+        Immutable LevelLayout for the requested level.
+
+    Raises:
+        LevelBuildError: if level_index is out of range or layout fails.
+        MazeAdapterError: If maze generation fails (on generate_level_maze).
+    """
+    if level_index < 0 or level_index >= len(config.levels):
+        raise LevelBuildError(
+            f"Level index {level_index} out of range "
+            f"(0..{len(config.levels) - 1})."
+        )
+
+    maze = generate_level_maze(
+        level_config=config.levels[level_index],
+        level_index=level_index,
+        base_seed=config.seed,
+        generator_factory=generator_factory
+    )
+    return build_level_from_maze(
+        maze=maze,
+        level_index=level_index,
+        pacgum_limit=config.pacgum
+    )
