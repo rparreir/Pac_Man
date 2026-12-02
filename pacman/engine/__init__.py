@@ -1,3 +1,9 @@
+from .level import (
+    LevelBuildError,
+    LevelLayout,
+    build_level,
+    build_level_from_maze,
+)
 from .maze import (
     DIRECTION_DELTAS,
     Direction,
@@ -19,9 +25,13 @@ __all__ = [
     "ConfigError",
     "Direction",
     "GameConfig",
+    "LevelBuildError",
     "LevelConfig",
+    "LevelLayout",
     "MazeAdapterError",
     "MazeData",
+    "build_level",
+    "build_level_from_maze",
     "generate_level_maze",
     "generate_maze",
     "load_config",

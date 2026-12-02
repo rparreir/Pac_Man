@@ -121,7 +121,7 @@ def build_level_from_maze(
     target_corners = (
         (0, 0),
         (maze.width - 1, 0),
-        (0, maze.width - 1),
+        (0, maze.height - 1),
         (maze.width - 1, maze.height - 1),
     )
     available_for_corners = set(walkable_exits)

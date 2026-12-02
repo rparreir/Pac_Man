@@ -90,3 +90,23 @@ def test_invalid_level_index_and_limits() -> None:
     tiny = MazeData(width=2, height=2, seed=1, grid=((9, 3), (12, 6)))
     with pytest.raises(LevelBuildError):
         build_level_from_maze(tiny, level_index=0, pacgum_limit=10)
+
+
+def test_tall_maze_corners_use_height_not_width() -> None:
+    tall_levels = tuple(LevelConfig(width=14, height=30) for _ in range(10))
+    config = GameConfig(
+        highscore_filename="highscores.json",
+        levels=tall_levels,
+        lives=3,
+        pacgum=42,
+        points_per_pacgum=10,
+        points_per_super_pacgum=50,
+        points_per_ghost=200,
+        seed=42,
+        level_max_time=90,
+    )
+    layout = build_level(config, level_index=0)
+
+    expected_corners = {(0, 0), (13, 0), (0, 29), (13, 29)}
+    assert set(layout.ghost_spawns) == expected_corners
+    assert layout.super_pacgums == frozenset(expected_corners)
