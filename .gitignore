@@ -7,6 +7,6 @@ build/
 dist/
 en.subject.pdf
 *.zip
-
+highscores.json
 .pytest_cache/
 tests/
