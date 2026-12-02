@@ -19,7 +19,7 @@ lint-strict:
 	$(UV) run mypy . --strict
 
 clean:
-	rm -rf __pycache__ .mypy_cache build dist
+	rm -rf __pycache__ .mypy_cache build dist .pytest_cache
 	find . -type d -name __pycache__ -prune -exec rm -rf {} +
 
 .PHONY: install run debug lint lint-strict clean
