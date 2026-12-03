@@ -19,6 +19,7 @@ from .parse import (
     load_config,
     parse_config_args,
 )
+from .player import Player, PlayerStepResult
 
 __all__ = [
     "DIRECTION_DELTAS",
@@ -30,6 +31,8 @@ __all__ = [
     "LevelLayout",
     "MazeAdapterError",
     "MazeData",
+    "Player",
+    "PlayerStepResult",
     "build_level",
     "build_level_from_maze",
     "generate_level_maze",
