@@ -210,18 +210,24 @@ class Graphics:
         """Show what was drawn and wait for the next frame (~60 FPS)."""
         pygame.display.flip()
         self.clock.tick(60)
+        
+    def background_color(self) -> pygame.Surface:
+        width, height = self.screen.get_size()
+        image = pygame.Surface((width, height))
+        self.draw_rectangle(image, 0, 0, width, height, (18, 10, 31))
+        for y in range(0, height, 6):
+            self.draw_rectangle(image, 0, y, width, 2, (23, 14, 41))
+        return image
 
     def run(self) -> None:
         """TEMPORARY: demo to test the window by hand."""
         try:
             running = True
             self._load_test_assets()
-
+            bg = self.background_color()
+            self.next_frame()
             while running:
-                self._draw_test_assets()
-                self.draw_rectangle(self.screen, 500, 500, 20, 20,
-                                    (200, 200, 200))
-                self.put_string(200, 200, (100, 100, 100), "TEST")
+                self.put_image(bg, 0, 0)
                 for key in self.key_input():
                     if key == "quit":
                         running = False
