@@ -60,4 +60,22 @@ class Ghost:
         self._move_timer: float = 0.0
         self._rng: random.Random = random.Random(rng_seed)
 
+    @property
+    def cell(self) -> tuple[int, int]:
+        return (self.x, self.y)
+
+    @property
+    def prev_cell(self) -> tuple[int, int]:
+        return (self.prev_x, self.prev_y)
+
+    @property
+    def is_eaten(self) -> bool:
+        return self.mode == GhostMode.EATEN
+
+    @property
+    def active_step_interval(self) -> float:
+        if self.mode == GhostMode.EDIBLE:
+            return self.edible_interval
+        return self.edible_interval
+
     # TODO: mesma implementacao de player para ghost + chase mode + direction
