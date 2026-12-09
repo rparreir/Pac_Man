@@ -47,7 +47,7 @@ class Graphics:
         self.font = pygame.font.Font(None, 24)
         self.clock = pygame.time.Clock()
         self.w, self.h = info.current_w, info.current_h
-        self.screen = pygame.display.set_mode((self.w - 10, self.h - 10))
+        self.screen = pygame.display.set_mode((self.w, self.h))
 
     def put_pixel(self, image: pygame.Surface, x: int, y: int,
                   color: tuple[int, int, int]) -> None:
@@ -119,62 +119,6 @@ class Graphics:
         text_image = self.font.render(text, True, color)
         self.screen.blit(text_image, (x, y))
 
-    # testes para features futuros, para apagar
-    def _load_test_assets(self) -> None:
-        # fantasmas
-        self.blinky = self.load_image(ASSETS_DIR / "ghosts" / "blinky.png")  # type: ignore[arg-type]  # noqa: E501
-        self.pinky = self.load_image(ASSETS_DIR / "ghosts" / "pinky.png")  # type: ignore[arg-type]  # noqa: E501
-        self.inky = self.load_image(ASSETS_DIR / "ghosts" / "inky.png")  # type: ignore[arg-type]  # noqa: E501
-        self.clyde = self.load_image(ASSETS_DIR / "ghosts" / "clyde.png")  # type: ignore[arg-type]  # noqa: E501
-        self.blue_ghost = self.load_image(ASSETS_DIR / "ghosts" / "blue_ghost.png")  # type: ignore[arg-type]  # noqa: E501
-        # outros
-        self.dot = self.load_image(ASSETS_DIR / "other" / "dot.png")  # type: ignore[arg-type]  # noqa: E501
-        self.apple = self.load_image(ASSETS_DIR / "other" / "apple.png")  # type: ignore[arg-type]  # noqa: E501
-        self.strawberry = self.load_image(ASSETS_DIR / "other" / "strawberry.png")  # type: ignore[arg-type]  # noqa: E501
-        # pacman (3 frames por direção)
-        self.pac_right_1 = self.load_image(ASSETS_DIR / "pacman-right" / "1.png")  # type: ignore[arg-type]  # noqa: E501
-        self.pac_right_2 = self.load_image(ASSETS_DIR / "pacman-right" / "2.png")  # type: ignore[arg-type]  # noqa: E501
-        self.pac_right_3 = self.load_image(ASSETS_DIR / "pacman-right" / "3.png")  # type: ignore[arg-type]  # noqa: E501
-        self.pac_left_1 = self.load_image(ASSETS_DIR / "pacman-left" / "1.png")  # type: ignore[arg-type]  # noqa: E501
-        self.pac_left_2 = self.load_image(ASSETS_DIR / "pacman-left" / "2.png")  # type: ignore[arg-type]  # noqa: E501
-        self.pac_left_3 = self.load_image(ASSETS_DIR / "pacman-left" / "3.png")  # type: ignore[arg-type]  # noqa: E501
-        self.pac_up_1 = self.load_image(ASSETS_DIR / "pacman-up" / "1.png")  # type: ignore[arg-type]  # noqa: E501
-        self.pac_up_2 = self.load_image(ASSETS_DIR / "pacman-up" / "2.png")  # type: ignore[arg-type]  # noqa: E501
-        self.pac_up_3 = self.load_image(ASSETS_DIR / "pacman-up" / "3.png")  # type: ignore[arg-type]  # noqa: E501
-        self.pac_down_1 = self.load_image(ASSETS_DIR / "pacman-down" / "1.png")  # type: ignore[arg-type]  # noqa: E501
-        self.pac_down_2 = self.load_image(ASSETS_DIR / "pacman-down" / "2.png")  # type: ignore[arg-type]  # noqa: E501
-        self.pac_down_3 = self.load_image(ASSETS_DIR / "pacman-down" / "3.png")  # type: ignore[arg-type]  # noqa: E501
-
-    # testes para features futuros, para apagar
-    def _draw_test_assets(self) -> None:
-        """TEMPORÁRIO: desenha os assets, uma pasta por linha."""
-        # linha 1: fantasmas
-        self.put_image(self.blinky, 100, 100)
-        self.put_image(self.pinky, 140, 100)
-        self.put_image(self.inky, 180, 100)
-        self.put_image(self.clyde, 220, 100)
-        self.put_image(self.blue_ghost, 260, 100)
-        # linha 2: outros
-        self.put_image(self.dot, 100, 140)
-        self.put_image(self.apple, 140, 140)
-        self.put_image(self.strawberry, 180, 140)
-        # linha 3: pacman para a direita
-        self.put_image(self.pac_right_1, 100, 180)
-        self.put_image(self.pac_right_2, 140, 180)
-        self.put_image(self.pac_right_3, 180, 180)
-        # linha 4: pacman para a esquerda
-        self.put_image(self.pac_left_1, 100, 220)
-        self.put_image(self.pac_left_2, 140, 220)
-        self.put_image(self.pac_left_3, 180, 220)
-        # linha 5: pacman para cima
-        self.put_image(self.pac_up_1, 100, 260)
-        self.put_image(self.pac_up_2, 140, 260)
-        self.put_image(self.pac_up_3, 180, 260)
-        # linha 6: pacman para baixo
-        self.put_image(self.pac_down_1, 100, 300)
-        self.put_image(self.pac_down_2, 140, 300)
-        self.put_image(self.pac_down_3, 180, 300)
-
     def key_input(self) -> list[str]:
         """Read this frame's events and return the keys as words.
 
@@ -210,8 +154,13 @@ class Graphics:
         """Show what was drawn and wait for the next frame (~60 FPS)."""
         pygame.display.flip()
         self.clock.tick(60)
-        
+
     def background_color(self) -> pygame.Surface:
+        """Create the background image: a dark purple fill with scanlines.
+
+        Returns:
+            A new image the size of the screen.
+        """
         width, height = self.screen.get_size()
         image = pygame.Surface((width, height))
         self.draw_rectangle(image, 0, 0, width, height, (18, 10, 31))
@@ -223,7 +172,6 @@ class Graphics:
         """TEMPORARY: demo to test the window by hand."""
         try:
             running = True
-            self._load_test_assets()
             bg = self.background_color()
             self.next_frame()
             while running:
@@ -242,8 +190,3 @@ class Graphics:
             print(f"Error: {exc}", file=sys.stderr)
             pygame.quit()
             sys.exit(1)
-
-
-if __name__ == "__main__":
-    g = Graphics()
-    g.run()
