@@ -21,16 +21,19 @@ _OPPOSITE_DIRECTION: dict[Direction, Direction] = {
 
 
 class GhostMode(Enum):
+    """Behavior state of a ghost."""
     CHASE = "chase"
     EDIBLE = "edible"
     EATEN = "eaten"
 
 
 def manhattan_distance(a: tuple[int, int], b: tuple[int, int]) -> int:
+    """Return the grid Manhattan distance between cells 'a' and 'b'."""
     return abs(a[0] - b[0]) + abs(a[1] - b[1])
 
 
 class Ghost:
+    """Autonomous ghost with Manhattan-based, edible flee, and respawn."""
     def __init__(
         self,
         ghost_id: int,
@@ -40,6 +43,19 @@ class Ghost:
         respawn_duration: float = DEFAULT_GHOST_RESPAWN_TIME,
         rng_seed: int | None = None
     ) -> None:
+        """Initialize a ghost at its corner 'spawn' cell.
+
+        Args:
+            ghost_id: Index '0..3' defining the ghost's chase personality.
+            spawn: Starting '(x, y)' corner cell.
+            normal_interval: Seconds per step in 'CHASE' mode (> 0).
+            edible_interval: Seconds per step in 'EDIBLE' mode (> 0).
+            respawn_duration: Seconds spent waiting after being eaten (>= 0).
+            rng_seed: Optional seed for an isolated random generator.
+
+        Raises:
+            ValueError: If step intervals are <= 0 or respawn_duration < 0.
+        """
         if normal_interval <= 0.0 or edible_interval <= 0.0:
             raise ValueError("Ghost step intervals must be > 0.")
         if respawn_duration < 0.0:
@@ -63,29 +79,40 @@ class Ghost:
 
     @property
     def cell(self) -> tuple[int, int]:
+        """Return the current '(x, y)' maze cell."""
         return (self.x, self.y)
 
     @property
     def prev_cell(self) -> tuple[int, int]:
+        """Return the previous '(x, y)' maze cell."""
         return (self.prev_x, self.prev_y)
 
     @property
+    def is_edible(self) -> bool:
+        """Return True while the ghost can be eaten by the player."""
+        return self.mode == GhostMode.EDIBLE
+
+    @property
     def is_eaten(self) -> bool:
+        """Return True while the ghost is waiting to respawn."""
         return self.mode == GhostMode.EATEN
 
     @property
     def active_step_interval(self) -> float:
+        """Return seconds per cell step for the ghost's current mode."""
         if self.mode == GhostMode.EDIBLE:
             return self.edible_interval
-        return self.edible_interval
+        return self.normal_interval
 
     @property
     def move_progress(self) -> float:
+        """Return normalized progress (0.0..1.0) toward the next step."""
         if self.mode == GhostMode.EATEN:
             return 0.0
         return min(1.0, self._move_timer / self.active_step_interval)
 
     def reset(self) -> None:
+        """Return ghost to its corner spawn in 'CHASE' mode."""
         self.x = self.spawn[0]
         self.y = self.spawn[1]
         self.prev_x = self.spawn[0]
@@ -97,6 +124,7 @@ class Ghost:
         self._move_timer = 0.0
 
     def make_edible(self, duration: float = DEFAULT_EDIBLE_DURATION) -> None:
+        """Switch ghost into 'EDIBLE' mode unless currently respawning."""
         if self.mode == GhostMode.EATEN:
             return
         self.mode = GhostMode.EDIBLE
@@ -105,6 +133,7 @@ class Ghost:
             self.direction = _OPPOSITE_DIRECTION[self.direction]
 
     def mark_eaten(self) -> None:
+        """Send an eaten ghost back to its corner for the respawn cooldown."""
         self.mode = GhostMode.EATEN
         self.edible_timer = 0.0
         self.respawn_timer = self.respawn_duration
@@ -120,6 +149,7 @@ class Ghost:
             player_cell: tuple[int, int],
             player_prev_cell: tuple[int, int]
     ) -> bool:
+        """Return True if ghost shares or swapped cells with the player."""
         if self.mode == GhostMode.EATEN:
             return False
         if self.cell == player_cell:
@@ -148,6 +178,7 @@ class Ghost:
             target: tuple[int, int],
             minimize: bool,
     ) -> Direction:
+        """Pick a direction minimizing or maximizing Manhattan distance."""
         scored = [
             (
                 manhattan_distance(
@@ -174,6 +205,7 @@ class Ghost:
             valid_dirs: list[Direction],
             target: tuple[int, int],
     ) -> Direction:
+        """Return the direction whose next cell is closest to 'target'."""
         return self._pick_by_distance(valid_dirs, target, minimize=True)
 
     def _pick_farthest(
@@ -181,6 +213,7 @@ class Ghost:
             valid_dirs: list[Direction],
             target: tuple[int, int],
     ) -> Direction:
+        """Return the direction whose next cell is farthest from 'target'."""
         return self._pick_by_distance(valid_dirs, target, minimize=False)
 
     def choose_chase_direction(
@@ -227,12 +260,12 @@ class Ghost:
             player_direction: Direction | None = None,
             frozen: bool = False
     ) -> None:
-        """Advance ghost timers and autonomous movement by ``dt`` seconds.
+        """Advance ghost timers and autonomous movement by 'dt' seconds.
 
         Args:
             dt: Elapsed time in seconds since the previous frame.
             maze: Active level maze for corridor navigation.
-            player_cell: Current player ``(x, y)`` cell.
+            player_cell: Current player '(x, y)' cell.
             player_direction: Current player heading for ambush targeting.
             frozen: When True, pauses ghost movement (cheat mode).
         """
