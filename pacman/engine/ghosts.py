@@ -297,10 +297,10 @@ class Blinky(Ghost):
     """Red ghost: chaser targeting players cell"""
     def choose_chase_direction(
             self,
-            valid_dirs,
-            player_cell,
-            player_direction
-    ):
+            valid_dirs: list[Direction],
+            player_cell: tuple[int, int],
+            player_direction: Direction | None
+    ) -> Direction:
         return super().choose_chase_direction(
             valid_dirs,
             player_cell,
