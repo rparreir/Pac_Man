@@ -19,12 +19,15 @@ WALL_HALO_COLOR = (52, 25, 90)
 WALL_MID_COLOR = (138, 63, 240)
 WALL_CORE_COLOR = (233, 198, 255)
 BLOCK = (34, 16, 61)
+LABEL_COLOR = (160, 140, 196)
+LED_COLOR = (247, 233, 75)
 
 """Draws one level's maze, scaled to fit the window.
 
     Attributes:
     gfx: The graphics layer used to draw.
     level: The level being drawn.
+    win_w: Window width, in pixels.
     cell: Side of one maze cell, in pixels.
     maze_w: Maze width, in pixels.
     maze_h: Maze height, in pixels.
@@ -47,8 +50,9 @@ class MazeView:
         self.gfx = gfx
         self.level = level
         cols, rows = level.maze.width, level.maze.height
-        win_w, win_h = self.gfx.screen.get_size()
-        free_w, free_h = win_w - 2 * MARGIN, win_h - HUD_HEIGHT - 2 * MARGIN
+        self.win_w, win_h = self.gfx.screen.get_size()
+        free_w, free_h = (self.win_w - 2 * MARGIN,
+                          win_h - HUD_HEIGHT - 2 * MARGIN)
         self.cell = min(free_w // cols, free_h // rows)
         self.maze_w, self.maze_h = cols * self.cell, rows * self.cell
         self.offset_x = MARGIN + (free_w - self.maze_w) // 2
