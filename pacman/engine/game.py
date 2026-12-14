@@ -11,6 +11,7 @@ from .player import Player
 
 
 class GameStatus(Enum):
+    """Life circle of a pac-man match"""
     RUNNING = "running"
     PAUSED = "paused"
     LEVEL_WON = "level_won"
@@ -31,6 +32,16 @@ class CheatType(Enum):
 
 @dataclass(frozen=True)
 class GhostSnapshot:
+    """Ghost Snapshot status.
+
+    Attributtes:
+        ghost_id: integer %id ghost (Blinky, Pinky, Inki, Clyde)
+        cell: The current '(x, y)' maze cell.
+        prev_cell Previous '(x, y)' maze cell.
+        move_progress: Normalized progress (0.0..1.0) toward the next step.
+        direcition: Directions mapped to maze wall bitmask flags
+        mode: Behavior state of the ghosts.
+        edible_timer: Edible time for the ghosts."""
     ghost_id: int
     cell: tuple[int, int]
     prev_cell: tuple[int, int]
@@ -140,14 +151,17 @@ class GameEngine:
         self._status = GameStatus.RUNNING
 
     def move(self, direction: Direction | None) -> None:
+        """Send player directional input to the engine."""
         if self._status == GameStatus.RUNNING:
             self._player.set_desired_direction(direction)
 
     def pause(self) -> None:
+        """Pause simulation when is currently running."""
         if self._status == GameStatus.RUNNING:
             self._status = GameStatus.PAUSED
 
     def resume(self) -> None:
+        """Runs simulation when is paused."""
         if self._status == GameStatus.PAUSED:
             self._status = GameStatus.RUNNING
 
@@ -210,6 +224,7 @@ class GameEngine:
         self._status = GameStatus.RUNNING
 
     def _handle_level_cleared(self) -> None:
+        """Displays Level won or change levels when the level is cleared."""
         if self._level_index + 1 >= len(self.config.levels):
             self._status = GameStatus.VICTORY
         else:
@@ -247,7 +262,6 @@ class GameEngine:
                     for active_ghost in self._ghosts:
                         active_ghost.reset()
                 break
-
 
     def update(self, dt: float) -> GameState:
         """Advance game rules, timer, player, and ghosts by 'dt' seconds.
