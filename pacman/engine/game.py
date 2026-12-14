@@ -143,7 +143,7 @@ class GameEngine:
 
         next_index = self._level_index + 1
         if next_index >= len(self.config.levels):
-            self._stauts = GameStatus.VICTORY
+            self._status = GameStatus.VICTORY
             return
 
         self._level_index = next_index
