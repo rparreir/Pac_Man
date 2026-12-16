@@ -319,6 +319,13 @@ class Menu():
              "OR YOU LOSE A LIFE", LABEL_COLOR),
             (f"CLEAR ALL {len(self.config.levels)} LEVELS TO WIN",
              LABEL_COLOR),
+            ("CHEATS", LED_COLOR),
+            ("1  -  INVINCIBILITY (ON / OFF)", LABEL_COLOR),
+            ("2  -  SKIP LEVEL", LABEL_COLOR),
+            ("3  -  FREEZE GHOSTS (ON / OFF)", LABEL_COLOR),
+            ("4  -  EXTRA LIFE", LABEL_COLOR),
+            ("5  -  SPEED BOOST (ON / OFF)", LABEL_COLOR),
+            ("6  -  EDIBLE GHOSTS", LABEL_COLOR),
         ]
 
         for i, (text, color) in enumerate(instructions):
