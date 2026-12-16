@@ -2,7 +2,10 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from enum import Enum
 
-from .constants import DEFAULT_EDIBLE_DURATION
+from .constants import (
+    CHEAT_SPEED_MULTIPLIER,
+    DEFAULT_EDIBLE_DURATION,
+)
 from .ghosts import Ghost, GhostMode, create_ghosts
 from .level import LevelLayout, build_level
 from .maze import Direction, MazeData
@@ -17,6 +20,17 @@ class GameStatus(Enum):
     LEVEL_WON = "level_won"
     VICTORY = "victory"
     GAME_OVER = "game_over"
+
+
+class CheatType(Enum):
+    """Cheat actions and toggles available for peer evaluation."""
+
+    INVINCIBILITY = "invincibility"
+    SKIP_LEVEL = "skip_level"
+    FREEZE_GHOSTS = "freeze_ghosts"
+    EXTRA_LIFE = "extra_life"
+    SPEED_BOOST = "speed_boost"
+    EDIBLE_GHOSTS = "edible_ghosts"
 
 
 @dataclass(frozen=True)
@@ -76,6 +90,9 @@ class GameState:
     lives: int
     time_remaining: float
     status: GameStatus
+    invincible: bool
+    ghosts_frozen: bool
+    speed_boost: bool
 
 
 class GameEngine:
@@ -105,11 +122,19 @@ class GameEngine:
         self._time_remaining: float = 0.0
         self._status: GameStatus = GameStatus.RUNNING
 
+        self._invincible: bool = False
+        self._ghosts_frozen: bool = False
+        self._speed_boost: bool = False
+
         self.start_new_game()
 
     def start_new_game(self) -> None:
         """Reset all progression, score, lives, and start from level 1"""
         self._level_index = 0
+        self._invincible = False
+        self._ghosts_frozen = False
+        self._speed_boost = False
+
         self._layout = build_level(
             self.config,
             level_index=0,
@@ -150,6 +175,32 @@ class GameEngine:
         elif self._status == GameStatus.RUNNING:
             self.pause()
 
+    def cheat(self, cheat_type: CheatType) -> None:
+        """Cheat feature for peer evaluation"""
+        if self._status in (GameStatus.VICTORY, GameStatus.GAME_OVER):
+            return
+
+        if cheat_type == CheatType.INVINCIBILITY:
+            self._invincible = not self._invincible
+        elif cheat_type == CheatType.FREEZE_GHOSTS:
+            self._ghosts_frozen = not self._ghosts_frozen
+        elif cheat_type == CheatType.SPEED_BOOST:
+            self._speed_boost = not self._speed_boost
+            multiplier = (
+                CHEAT_SPEED_MULTIPLIER if self._speed_boost else 1.0
+            )
+            self._player.set_speed_multiplier(multiplier)
+        elif cheat_type == CheatType.EXTRA_LIFE:
+            self._player.add_life(1)
+        elif cheat_type == CheatType.EDIBLE_GHOSTS:
+            for ghost in self._ghosts:
+                ghost.make_edible(DEFAULT_EDIBLE_DURATION)
+        elif cheat_type == CheatType.SKIP_LEVEL:
+            if self._status == GameStatus.LEVEL_WON:
+                self.next_level()
+            else:
+                self._handle_level_cleared()
+
     def next_level(self) -> None:
         """Advance from 'LEVEL WON' to the next level, preserving stats"""
         if self._status != GameStatus.LEVEL_WON:
@@ -184,6 +235,10 @@ class GameEngine:
 
     def _handle_timeout(self) -> None:
         """Lose one life on level timeout, resetting spawns and timer"""
+        if self._invincible:
+            self._time_remaining = float(self.config.level_max_time)
+            return
+
         if not self._player.lose_life():
             self._time_remaining = 0.0
             self._status = GameStatus.GAME_OVER
@@ -207,12 +262,13 @@ class GameEngine:
                 self._player.add_score(self.config.points_per_ghost)
                 continue
 
-            if not self._player.lose_life():
-                self._status = GameStatus.GAME_OVER
-            else:
-                for active_ghost in self._ghosts:
-                    active_ghost.reset()
-            break
+            if not self._invincible:
+                if not self._player.lose_life():
+                    self._status = GameStatus.GAME_OVER
+                else:
+                    for active_ghost in self._ghosts:
+                        active_ghost.reset()
+                break
 
     def update(self, dt: float) -> GameState:
         """Advance game rules, timer, player, and ghosts by 'dt' seconds.
@@ -255,6 +311,7 @@ class GameEngine:
                 maze=self._layout.maze,
                 player_cell=self._player.cell,
                 player_direction=self._player.direction,
+                frozen=self._ghosts_frozen,
             )
 
         self._resolve_ghost_collisions()
@@ -290,4 +347,7 @@ class GameEngine:
             lives=self._player.lives,
             time_remaining=self._time_remaining,
             status=self._status,
+            invincible=self._invincible,
+            ghosts_frozen=self._ghosts_frozen,
+            speed_boost=self._speed_boost,
         )
