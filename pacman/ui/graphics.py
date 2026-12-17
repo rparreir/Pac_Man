@@ -44,7 +44,6 @@ class Graphics:
         pygame.init()
         pygame.display.set_caption("PAC-MAN")
         info = pygame.display.Info()
-        self.font = pygame.font.Font(None, 24)
         self.clock = pygame.time.Clock()
         self.w, self.h = info.current_w, info.current_h
         self.screen = pygame.display.set_mode((self.w, self.h))
@@ -107,7 +106,7 @@ class Graphics:
         self.screen.blit(image, (x, y))
 
     def put_string(self, x: int, y: int, color: tuple[int, int, int],
-                   text: str) -> None:
+                   text: str, size: int = 24) -> None:
         """Write text on the window.
 
         Args:
@@ -116,6 +115,7 @@ class Graphics:
             color: RGB color, each value from 0 to 255.
             text: The text to write.
         """
+        self.font = pygame.font.Font(None, size)
         text_image = self.font.render(text, True, color)
         self.screen.blit(text_image, (x, y))
 
@@ -136,7 +136,7 @@ class Graphics:
                 key_list.append("quit")
             elif event.type == pygame.KEYDOWN:
                 if event.key == pygame.K_ESCAPE:
-                    key_list.append("quit")
+                    key_list.append("back")
                 elif event.key in (pygame.K_UP, pygame.K_w):
                     key_list.append("up")
                 elif event.key in (pygame.K_DOWN, pygame.K_s):
@@ -145,6 +145,8 @@ class Graphics:
                     key_list.append("left")
                 elif event.key in (pygame.K_RIGHT, pygame.K_d):
                     key_list.append("right")
+                elif event.key in (pygame.K_RETURN, pygame.K_KP_ENTER):
+                    key_list.append("enter")
                 elif event.key == pygame.K_p:
                     key_list.append("pause")
 
