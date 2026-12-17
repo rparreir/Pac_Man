@@ -114,6 +114,7 @@ class Graphics:
             y: Row of the top-left corner.
             color: RGB color, each value from 0 to 255.
             text: The text to write.
+            size: Font height in pixels (24 by default).
         """
         self.font = pygame.font.Font(None, size)
         text_image = self.font.render(text, True, color)
@@ -122,9 +123,10 @@ class Graphics:
     def key_input(self) -> list[str]:
         """Read this frame's events and return the keys as words.
 
-        Arrows and WASD give "up", "down", "left" and "right"; P gives
-        "pause"; Esc and the window close button give "quit". Call it once
-        per frame, because it empties pygame's event queue.
+        Arrows and WASD give "up", "down", "left" and "right"; Enter gives
+        "enter"; P gives "pause"; Esc gives "back"; the number keys 1 to 6
+        give "1" to "6" (the cheats); the window close button gives "quit".
+        Call it once per frame, because it empties pygame's event queue.
 
         Returns:
             The words for the keys pressed since the last frame, in order.
@@ -149,6 +151,18 @@ class Graphics:
                     key_list.append("enter")
                 elif event.key == pygame.K_p:
                     key_list.append("pause")
+                elif event.key == pygame.K_1:
+                    key_list.append("1")
+                elif event.key == pygame.K_2:
+                    key_list.append("2")
+                elif event.key == pygame.K_3:
+                    key_list.append("3")
+                elif event.key == pygame.K_4:
+                    key_list.append("4")
+                elif event.key == pygame.K_5:
+                    key_list.append("5")
+                elif event.key == pygame.K_6:
+                    key_list.append("6")
 
         return key_list
 
