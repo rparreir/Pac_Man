@@ -9,3 +9,4 @@ en.subject.pdf
 *.zip
 highscores.json
 .pytest_cache/
+*.tar.gz
