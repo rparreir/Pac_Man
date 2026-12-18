@@ -10,6 +10,11 @@ run:
 debug:
 	$(UV) run python -m pdb pac-man.py $(CONFIG)
 
+package:
+	$(UV) run pyinstaller --noconfirm pac-man.spec
+	cp $(CONFIG) packaging/run.sh dist/pac-man/
+	tar -czf pac-man-linux.tar.gz -C dist pac-man
+
 lint:
 	$(UV) run flake8 .
 	$(UV) run mypy . --warn-return-any --warn-unused-ignores --ignore-missing-imports --disallow-untyped-defs --check-untyped-defs
@@ -22,4 +27,4 @@ clean:
 	rm -rf __pycache__ .mypy_cache build dist .pytest_cache
 	find . -type d -name __pycache__ -prune -exec rm -rf {} +
 
-.PHONY: install run debug lint lint-strict clean
+.PHONY: install run debug lint lint-strict clean package
