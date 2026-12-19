@@ -18,10 +18,9 @@ equivalent:
     next_frame      display.flip, Clock.tick      mlx_loop (one frame)
 """
 import pygame
-from pathlib import Path
 import sys
 
-ASSETS_DIR = Path(__file__).resolve().parent / "assets"
+from pacman.ui.ui_const import MAIN_BACKGROUND_COLOR, MAIN_SCANLINE_COLOR
 
 
 class GraphicsError(Exception):
@@ -125,7 +124,9 @@ class Graphics:
 
         Arrows and WASD give "up", "down", "left" and "right"; Enter gives
         "enter"; P gives "pause"; Esc gives "back"; the number keys 1 to 6
-        give "1" to "6" (the cheats); the window close button gives "quit".
+        give "1" to "6" (the cheats); Backspace gives "backspace"; the
+        window close button gives "quit". Every letter key also gives its
+        own uppercase letter, so W gives "up" and then "W".
         Call it once per frame, because it empties pygame's event queue.
 
         Returns:
@@ -163,6 +164,11 @@ class Graphics:
                     key_list.append("5")
                 elif event.key == pygame.K_6:
                     key_list.append("6")
+                elif event.key == pygame.K_BACKSPACE:
+                    key_list.append("backspace")
+
+                if pygame.K_a <= event.key <= pygame.K_z:
+                    key_list.append(chr(event.key).upper())
 
         return key_list
 
@@ -171,24 +177,30 @@ class Graphics:
         pygame.display.flip()
         self.clock.tick(60)
 
-    def background_color(self) -> pygame.Surface:
-        """Create the background image: a dark purple fill with scanlines.
+    def background_color(self, main_color: tuple,
+                         sec_color: tuple) -> pygame.Surface:
+        """Create a background image: a plain fill with scanlines.
+
+        Args:
+            main_color: RGB color of the fill.
+            sec_color: RGB color of the scanlines.
 
         Returns:
             A new image the size of the screen.
         """
         width, height = self.screen.get_size()
         image = pygame.Surface((width, height))
-        self.draw_rectangle(image, 0, 0, width, height, (18, 10, 31))
+        self.draw_rectangle(image, 0, 0, width, height, main_color)
         for y in range(0, height, 6):
-            self.draw_rectangle(image, 0, y, width, 2, (23, 14, 41))
+            self.draw_rectangle(image, 0, y, width, 2, (sec_color))
         return image
 
     def run(self) -> None:
         """TEMPORARY: demo to test the window by hand."""
         try:
             running = True
-            bg = self.background_color()
+            bg = self.background_color(MAIN_BACKGROUND_COLOR,
+                                       MAIN_SCANLINE_COLOR)
             self.next_frame()
             while running:
                 self.put_image(bg, 0, 0)
