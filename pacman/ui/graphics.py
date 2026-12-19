@@ -164,6 +164,16 @@ class Graphics:
                     key_list.append("5")
                 elif event.key == pygame.K_6:
                     key_list.append("6")
+                elif event.key == pygame.K_7:
+                    key_list.append("7")
+                elif event.key == pygame.K_8:
+                    key_list.append("8")
+                elif event.key == pygame.K_9:
+                    key_list.append("9")
+                elif event.key == pygame.K_0:
+                    key_list.append("0")
+                elif event.key == pygame.K_SPACE:
+                    key_list.append(" ")
                 elif event.key == pygame.K_BACKSPACE:
                     key_list.append("backspace")
 
@@ -181,6 +191,10 @@ class Graphics:
                          sec_color: tuple) -> pygame.Surface:
         """Create a background image: a plain fill with scanlines.
 
+        Paints one strip, 6 rows high and as wide as the screen, and then
+        pastes copies of it down to the bottom of the screen (tiling). This
+        is much faster than painting the whole screen pixel by pixel.
+
         Args:
             main_color: RGB color of the fill.
             sec_color: RGB color of the scanlines.
@@ -189,11 +203,12 @@ class Graphics:
             A new image the size of the screen.
         """
         width, height = self.screen.get_size()
-        image = pygame.Surface((width, height))
-        self.draw_rectangle(image, 0, 0, width, height, main_color)
+        image = pygame.Surface((width, 6))
+        self.draw_rectangle(image, 0, 0, width, 6, main_color)
+        self.draw_rectangle(image, 0, 0, width, 2, sec_color)
         for y in range(0, height, 6):
-            self.draw_rectangle(image, 0, y, width, 2, (sec_color))
-        return image
+            self.put_image(image, 0, y)
+        return self.screen.copy()
 
     def run(self) -> None:
         """TEMPORARY: demo to test the window by hand."""

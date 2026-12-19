@@ -47,7 +47,7 @@ class Menu():
     def __init__(self, gfx: Graphics) -> None:
         self.gfx = gfx
         self.running = True
-        self.state = "MENU" # MUDA ESTA VARIAVEL PARA GAME_OVER OU PARA VICTORY
+        self.state = "GAME_OVER" # MUDA ESTA VARIAVEL PARA GAME_OVER OU PARA VICTORY
         self.frame = 0
         self.direction_input = 0
         self.name = ""
@@ -170,7 +170,7 @@ class Menu():
                     self.name += k
                 elif k == "backspace":
                     self.name = self.name[:-1]
-                elif k == "enter" and self.name:
+                elif k == "enter" and self.name.strip():
                     self.highscores.add(self.name, self.score)
                     self.highscores.save()
                     self.name = ""
