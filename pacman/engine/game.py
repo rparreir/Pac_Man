@@ -74,6 +74,7 @@ class GameState:
         lives: Remaining player lives.
         time_remaining: Countdown timer for the current level in seconds.
         status: Current GameStatus.
+        player_facing: Last non-idle facing direction of the player
     """
     level_index: int
     level_number: int
@@ -93,6 +94,7 @@ class GameState:
     invincible: bool
     ghosts_frozen: bool
     speed_boost: bool
+    player_facing: Direction
 
 
 class GameEngine:
@@ -127,6 +129,11 @@ class GameEngine:
         self._speed_boost: bool = False
 
         self.start_new_game()
+
+    @property
+    def layout(self) -> LevelLayout:
+        """Return the immutable initial layout of the active level."""
+        return self._layout
 
     def start_new_game(self) -> None:
         """Reset all progression, score, lives, and start from level 1"""
@@ -250,11 +257,9 @@ class GameEngine:
 
     def _resolve_ghost_collisions(self) -> None:
         """Handle interactions between the player and all active ghosts."""
+        player_pos = self._player.visual_pos
         for ghost in self._ghosts:
-            if not ghost.catch_player(
-                self._player.cell,
-                self._player.prev_cell,
-            ):
+            if not ghost.overlaps_player(player_pos):
                 continue
 
             if ghost.is_edible:
@@ -341,6 +346,7 @@ class GameEngine:
             player_cell=self._player.cell,
             player_prev_cell=self._player.prev_cell,
             player_direction=self._player.direction,
+            player_facing=self._player.facing,
             player_move_progress=self._player.move_progress,
             ghosts=ghost_snapshots,
             score=self._player.score,

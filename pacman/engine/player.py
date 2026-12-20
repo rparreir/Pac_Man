@@ -65,15 +65,16 @@ class Player:
         self.step_interval: float = step_interval
         self.speed_multiplier: float = 1.0
         self._move_timer: float = 0.0
+        self.facing: Direction = Direction.EAST
 
     @property
     def cell(self) -> tuple[int, int]:
-        """Return the current ``(x, y)`` maze cell."""
+        """Return the current (x, y) maze cell."""
         return (self.x, self.y)
 
     @property
     def prev_cell(self) -> tuple[int, int]:
-        """Return the previous ``(x, y)`` maze cell."""
+        """Return the previous (x, y) maze cell."""
         return (self.prev_x, self.prev_y)
 
     @property
@@ -91,6 +92,15 @@ class Player:
         """Return normalized progress (0.0..1.0) toward the next step."""
         interval = self.effective_step_interval
         return min(1.0, self._move_timer / interval)
+
+    @property
+    def visual_pos(self) -> tuple[float, float]:
+        """Return interpolated (x, y) position in cell units."""
+        t = self.move_progress
+        return (
+            self.prev_x + (self.x - self.prev_x) * t,
+            self.prev_y + (self.y - self.prev_y) * t,
+        )
 
     def set_desired_direction(self, direction: Direction | None) -> None:
         """Store the next requested movement direction from player input."""
@@ -119,6 +129,7 @@ class Player:
         self.direction = None
         self.desired_direction = None
         self._move_timer = 0.0
+        self.facing = Direction.EAST
 
     def lose_life(self) -> bool:
         """Decrement one life and respawn if lives remain.
@@ -182,6 +193,7 @@ class Player:
             dx, dy = DIRECTION_DELTAS[self.direction]
             self.x += dx
             self.y += dy
+            self.facing = self.direction
             return True
 
         self.direction = None

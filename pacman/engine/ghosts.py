@@ -111,6 +111,27 @@ class Ghost:
             return 0.0
         return min(1.0, self._move_timer / self.active_step_interval)
 
+    @property
+    def visual_pos(self) -> tuple[float, float]:
+        """Return interpolated (x, y) position in cell units."""
+        t = self.move_progress
+        return (
+            self.prev_x + (self.x - self.prev_x) * t,
+            self.prev_y + (self.y - self.prev_y) * t,
+        )
+
+    def overlaps_player(
+        self,
+        player_visual_pos: tuple[float, float],
+        threshold: float = 0.45,
+    ) -> bool:
+        """Return True when ghost and player sprites visually overlap."""
+        if self.mode == GhostMode.EATEN:
+            return False
+        gx, gy = self.visual_pos
+        px, py = player_visual_pos
+        return abs(gx - px) < threshold and abs(gy - py) < threshold
+
     def reset(self) -> None:
         """Return ghost to its corner spawn in 'CHASE' mode."""
         self.x = self.spawn[0]

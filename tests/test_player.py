@@ -116,3 +116,15 @@ def test_invalid_init_params() -> None:
         Player(spawn=(0, 0), lives=0)
     with pytest.raises(ValueError):
         Player(spawn=(0, 0), step_interval=0.0)
+
+
+def test_player_keeps_facing_direction_when_stopped_at_wall() -> None:
+    maze = _cross_maze()
+    player = Player(spawn=(1, 1), step_interval=0.10)
+    player.set_desired_direction(Direction.NORTH)
+
+    # Move para (1, 0) e depois tenta continuar contra a parede norte
+    player.update(0.20, maze, set(), set(), 10, 50)
+    assert player.cell == (1, 0)
+    assert player.direction is None
+    assert player.facing == Direction.NORTH
