@@ -11,16 +11,11 @@ from pathlib import Path
 from pacman.engine import load_config
 from pacman.engine.level import LevelLayout, build_level
 from pacman.engine.maze import Direction
-from pacman.ui.graphics import ASSETS_DIR, Graphics
-
-HUD_HEIGHT = 64
-MARGIN = 32
-WALL_HALO_COLOR = (52, 25, 90)
-WALL_MID_COLOR = (138, 63, 240)
-WALL_CORE_COLOR = (233, 198, 255)
-BLOCK = (34, 16, 61)
-LABEL_COLOR = (160, 140, 196)
-LED_COLOR = (247, 233, 75)
+from pacman.ui.graphics import Graphics
+from pacman.ui.ui_const import (ASSETS_DIR, HUD_HEIGHT, MAIN_BACKGROUND_COLOR,
+                                MAIN_BLOCK_COLOR, MAIN_CORE_COLOR,
+                                MAIN_HALO_COLOR, MAIN_MID_COLOR,
+                                MAIN_SCANLINE_COLOR, MARGIN)
 
 """Draws one level's maze, scaled to fit the window.
 
@@ -57,7 +52,8 @@ class MazeView:
         self.maze_w, self.maze_h = cols * self.cell, rows * self.cell
         self.offset_x = MARGIN + (free_w - self.maze_w) // 2
         self.offset_y = HUD_HEIGHT + MARGIN + (free_h - self.maze_h) // 2
-        self.background = self.gfx.background_color()
+        self.background = self.gfx.background_color(MAIN_BACKGROUND_COLOR,
+                                                    MAIN_SCANLINE_COLOR)
         self.sprite_size = 0
         self.pick_assets()
         self.pad = (self.cell - self.sprite_size) // 2
@@ -117,8 +113,8 @@ class MazeView:
         mid = max(4, self.cell // 8)
         core = max(2, self.cell // 16)
 
-        layers = [(halo, WALL_HALO_COLOR),
-                  (mid, WALL_MID_COLOR), (core, WALL_CORE_COLOR)]
+        layers = [(halo, MAIN_HALO_COLOR),
+                  (mid, MAIN_MID_COLOR), (core, MAIN_CORE_COLOR)]
         for width, color in layers:
             for y in range(self.level.maze.height):
                 for x in range(self.level.maze.width):
@@ -137,7 +133,8 @@ class MazeView:
                 if self.level.maze.is_solid(x, y):
                     wx, wy = self.cell_to_pixel(x, y)
                     self.gfx.draw_rectangle(self.background, wx, wy,
-                                            self.cell, self.cell, BLOCK)
+                                            self.cell, self.cell,
+                                            MAIN_BLOCK_COLOR)
 
     def draw(self, pacgum: Set[tuple[int, int]],
              super_pacgum: Set[tuple[int, int]]) -> None:
