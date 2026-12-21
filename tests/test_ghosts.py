@@ -153,3 +153,16 @@ def test_invalid_ghost_parameters() -> None:
         Ghost(ghost_id=0, spawn=(0, 0), edible_interval=-1.0)
     with pytest.raises(ValueError):
         Ghost(ghost_id=0, spawn=(0, 0), respawn_duration=-0.5)
+
+
+def test_overlaps_player_requires_visual_same_cell() -> None:
+    ghost = Blinky(ghost_id=0, spawn=(6, 2), normal_interval=0.10, rng_seed=1)
+    ghost.prev_x, ghost.prev_y = 6, 2
+    ghost.x, ghost.y = 5, 2
+
+    # Com move_progress = 0.0, visual ainda esta em (6, 2): nao pega em (5, 2)
+    assert ghost.overlaps_player((5.0, 2.0)) is False
+
+    # Quando avanca > 55% para dentro da celula (5, 2), sprites colidem
+    ghost._move_timer = 0.06
+    assert ghost.overlaps_player((5.0, 2.0)) is True
