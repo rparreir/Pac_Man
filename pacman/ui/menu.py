@@ -47,7 +47,7 @@ class Menu():
     def __init__(self, gfx: Graphics) -> None:
         self.gfx = gfx
         self.running = True
-        self.state = "GAME_OVER" # MUDA ESTA VARIAVEL PARA GAME_OVER OU PARA VICTORY
+        self.state = "MENU"
         self.frame = 0
         self.direction_input = 0
         self.name = ""
