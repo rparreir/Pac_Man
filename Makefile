@@ -12,7 +12,7 @@ debug:
 
 package:
 	$(UV) run pyinstaller --noconfirm pac-man.spec
-	cp $(CONFIG) packaging/run.sh dist/pac-man/
+	cp $(CONFIG) packaging/run.sh packaging/README.txt dist/pac-man/
 	tar -czf pac-man-linux.tar.gz -C dist pac-man
 
 lint:
