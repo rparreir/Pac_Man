@@ -11,7 +11,7 @@ pasted every frame.
 from pathlib import Path
 from typing import Any
 
-from pacman.engine import load_config
+from pacman.engine import GameConfig, load_config
 from pacman.engine.level import build_level
 from pacman.highscores import Highscores
 from pacman.ui.graphics import Graphics
@@ -44,7 +44,7 @@ class Menu():
         gfx: The graphics layer that owns the window.
     """
 
-    def __init__(self, gfx: Graphics) -> None:
+    def __init__(self, gfx: Graphics, config: GameConfig) -> None:
         self.gfx = gfx
         self.running = True
         self.state = "MENU"
@@ -53,7 +53,7 @@ class Menu():
         self.name = ""
         self.score = 1222
 
-        self.config = load_config(Path("config.json"))
+        self.config = config
         self.highscores = Highscores(self.config.highscore_filename)
         self.highscores.load()
 
@@ -439,7 +439,7 @@ class Menu():
 
 if __name__ == "__main__":
     gfx = Graphics()
-    menu = Menu(gfx)
+    menu = Menu(gfx, load_config(Path("config.json")))
     while menu.running:
         key = gfx.key_input()
         if "quit" in key:

@@ -21,5 +21,5 @@
     "points_per_super_pacgum": 40,
     "points_per_ghost": 100,
     "seed": 42,
-    "level_max_time": 120
+    "level_max_time": 240
 }

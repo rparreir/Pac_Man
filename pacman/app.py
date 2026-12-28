@@ -169,6 +169,7 @@ def _draw_active_game(
         state.level_number,
         int(state.time_remaining),
     )
+    _draw_cheat_banner(gfx, view, state)
 
     pac_x, pac_y = _interpolated_pixel(
         view,
@@ -220,8 +221,7 @@ def _draw_active_game(
 
 def _run_app(engine: GameEngine, gfx: Graphics) -> None:
     """Run main loop integrating Menu FSM with GameEngine."""
-    # TODO(#18): Pass `engine.config` into Menu once Menu accepts `config`.
-    menu = Menu(gfx)
+    menu = Menu(gfx, engine.config)
     view = MazeView(gfx, engine.layout)
     hud = Hud(gfx, view)
     active_level = engine.get_state().level_number
