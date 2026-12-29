@@ -15,7 +15,7 @@
         {"width": 31, "height": 21}
     ],
 
-    "lives": 5,
+    "lives": 3,
     "pacgum": 1000,
     "points_per_pacgum": 10,
     "points_per_super_pacgum": 40,
