@@ -2,7 +2,7 @@
 
 
 a = Analysis(
-    ['pacman/ui/menu.py'],
+    ['pac-man.py'],
     pathex=[],
     binaries=[],
     datas=[('pacman/ui/assets', 'pacman/ui/assets')],
